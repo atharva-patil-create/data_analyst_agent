@@ -12,26 +12,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: data-analyst-agent
-    env:
-      PYTHONPATH: ${{ github.workspace }}/data-analyst-agent
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-          cache: pip
-          cache-dependency-path: requirements.txt
-
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r ../requirements.txt
 
       - name: Install Ollama
         run: curl -fsSL https://ollama.com/install.sh | sh
@@ -53,14 +36,8 @@ jobs:
       - name: Download test model
         run: ollama pull qwen3:8b
 
-      - name: Build (compile Python)
-        run: python -m compileall -q src test
+      - name: Build Docker image
+        run: docker build --tag data-analyst-agent:ci .
 
-      - name: Run profiler test
-        run: python test/test_profiler.py
-
-      - name: Run LLM test
-        run: python test/test_llm.py
-
-      - name: Run code generation test
-        run: python test/test_codegen.py
+      - name: Run tests in container
+        run: docker run --rm --network host -e OLLAMA_HOST=http://127.0.0.1:11434 data-analyst-agent:ci
