@@ -15,6 +15,7 @@ Rules:
 - Store the final answer in a variable named `result`.
 - Do not plot anything and do not use print().
 - Return ONLY Python code inside one ```python code block. No explanation.
+- For "which has the most/highest/lowest" questions, return ALL tied winners(filter rows equal to the max/min) instead of a single idxmax() result.
 """
 
 

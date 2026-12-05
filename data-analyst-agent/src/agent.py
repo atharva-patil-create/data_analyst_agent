@@ -1,7 +1,8 @@
 from src.codegen import fix_code, generate_code
 from src.executor import run_code
 from src.profiler import load_csv, profile_dataframe
-
+from src.answer import explain
+from src.chart import make_chart
 
 def _check_result(run: dict) -> dict:
     """Treat empty / NaN results as failures so the LLM gets a chance to fix them."""
@@ -33,9 +34,16 @@ def ask(question: str, csv_path: str, max_retries: int = 3) -> dict:
                         temperature=min(0.3 * attempt, 0.9))
 
     last = attempts[-1]
+    answer, chart = None, None
+    if last["ok"]:
+        answer = explain(question, last["result"])
+        chart = make_chart(last.get("table"), question)
+
     return {
         "question": question,
         "ok": last["ok"],
+        "answer": answer,
+        "chart": chart,
         "result": last["result"],
         "code": last["code"],
         "error": last["error"],

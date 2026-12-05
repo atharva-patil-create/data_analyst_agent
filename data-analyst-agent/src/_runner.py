@@ -35,13 +35,22 @@ def main():
         out = {"ok": False, "result": None, "error": f"{type(e).__name__}: {e}"}
     else:
         if "result" not in env:
-            out = {"ok": False, "result": None,
+            out = {"ok": False, "result": None, "table": None,
                    "error": "Code did not assign a variable named `result`."}
         else:
             r = env["result"]
-            text = r.to_string() if isinstance(r, (pd.DataFrame, pd.Series)) else str(r)
-            out = {"ok": True, "result": text, "error": None}
+            is_table = isinstance(r, (pd.DataFrame, pd.Series))
+            text = r.to_string() if is_table else str(r)
 
+            table = None
+            if is_table:
+                if isinstance(r, pd.Series) or not isinstance(r.index, pd.RangeIndex):
+                    tdf = r.reset_index()
+                else:
+                    tdf = r
+                table = tdf.head(50).to_json(orient="split", date_format="iso")
+
+            out = {"ok": True, "result": text, "error": None, "table": table}
     print(json.dumps(out))
 
 
