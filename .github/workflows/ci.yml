@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Ollama
+        run: curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Start Ollama
+        run: |
+          if ! curl --silent --fail http://127.0.0.1:11434/api/tags >/dev/null; then
+            OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          fi
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:11434/api/tags >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/ollama.log"
+          exit 1
+
+      - name: Download test model
+        run: ollama pull qwen3:8b
+
+      - name: Build Docker image
+        run: docker build --tag data-analyst-agent:ci .
+
+      - name: Run tests in container
+        run: docker run --rm --network host -e OLLAMA_HOST=http://127.0.0.1:11434 data-analyst-agent:ci
