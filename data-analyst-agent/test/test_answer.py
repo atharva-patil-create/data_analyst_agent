@@ -13,4 +13,6 @@ for q in questions:
     out = ask(q, CSV)
     print(f"\n=== {q}")
     print(f"ok={out['ok']}  attempts={len(out['attempts'])}  chart={out['chart']}")
-    print("Answer:", out["answer"] if out["ok"] else out["error"])
+    print("Code:  ", out["code"])
+    print("Result:", out["result"] if out["ok"] else out["error"])
+    print("Answer:", out["answer"])

@@ -1,7 +1,7 @@
 from src.codegen import fix_code, generate_code
 from src.executor import run_code
 from src.profiler import load_csv, profile_dataframe
-from src.answer import explain
+from src.answer import explain, numbers_ok
 from src.chart import make_chart
 
 def _check_result(run: dict) -> dict:
@@ -37,8 +37,9 @@ def ask(question: str, csv_path: str, max_retries: int = 3) -> dict:
     answer, chart = None, None
     if last["ok"]:
         answer = explain(question, last["result"])
+        if not numbers_ok(question, answer, last["result"]):
+            answer = f"Result: {last['result']}"   # fall back to the raw result
         chart = make_chart(last.get("table"), question)
-
     return {
         "question": question,
         "ok": last["ok"],

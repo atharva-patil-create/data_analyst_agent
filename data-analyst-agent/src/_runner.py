@@ -15,6 +15,14 @@ SAFE_BUILTINS = [
     "range", "reversed", "round", "set", "sorted", "str", "sum", "tuple", "zip",
 ]
 
+def max_all(s):
+    """All entries tied for the maximum."""
+    return s[s == s.max()]
+
+
+def min_all(s):
+    """All entries tied for the minimum."""
+    return s[s == s.min()]
 
 def main():
     csv_path = sys.argv[1]
@@ -26,6 +34,8 @@ def main():
         "df": df,
         "pd": pd,
         "np": np,
+        "max_all": max_all,
+        "min_all": min_all,
     }
 
     try:

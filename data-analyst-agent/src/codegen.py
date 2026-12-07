@@ -15,8 +15,12 @@ Rules:
 - Store the final answer in a variable named `result`.
 - Do not plot anything and do not use print().
 - Return ONLY Python code inside one ```python code block. No explanation.
-- For "which has the most/highest/lowest" questions, return ALL tied winners(filter rows equal to the max/min) instead of a single idxmax() result.
-"""
+- Helpers available: max_all(series) and min_all(series) return ALL entries tied for
+  the max/min. For "which has the most/highest/lowest" questions, use them, e.g.
+  max_all(df.groupby('team')['batsman'].count())
+- If a column already exists for a metric (e.g. strike_rate, average), use that
+  column. Do not recompute it from other columns.
+  """
 
 
 def extract_code(text: str) -> str:
